@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Statistics & Probability Rubric</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Indigo and Warm Neutrals -->
+    <!-- Application Structure Plan: A thematic, single-page scrolling application. Starts with key metrics, introduces the 6 core statistical concepts to set expectations, transitions into the interactive tab system for exploring the six grading criteria, visualizes the 0-24 proficiency level mapping via a stacked bar chart, and concludes with a sequential process flow diagram tailored to statistical analysis (Identify -> Formulate -> Calculate -> Interpret -> Conclude). This structure maximizes clarity and guides the student logically through the assessment expectations. -->
+    <!-- Visualization & Content Choices: 
+        - Key Metrics (Inform): "Single Big Number" cards for immediate impact. No interaction. (HTML/Tailwind)
+        - Core Concepts (Organize): A clean CSS grid listing the 6 requested topics so students know the scope.
+        - Criteria Details (Organize/Inform): Interactive tab system using Vanilla JS to display scoring details dynamically. Prevents information overload. (HTML/Tailwind/Vanilla JS)
+        - Performance Levels (Compare): Chart.js stacked bar chart showing the score range (0-24) mapped to proficiency levels. (Chart.js/Canvas)
+        - Path to Success (Organize): A Statistics-specific process flowchart built with styled HTML/CSS to outline the ideal analytical process. (HTML/Tailwind/CSS)
+        - CONFIRMING NO SVG/Mermaid, all visual elements adhere to styling and container rules. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F8FAFC;
+            color: #334155;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 900px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 250px;
+            max-height: 300px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 300px;
+            }
+        }
+        /* Active button styling using DLSU Green */
+        .active-criterion {
+            background-color: #115740 !important;
+            color: white !important;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(17, 87, 64, 0.3);
+            border-color: #115740 !important;
+        }
+        .criterion-btn {
+            transition: all 0.2s ease-in-out;
+            border: 1px solid #E2E8F0;
+        }
+        .flow-arrow {
+            color: #CBD5E1;
+            font-size: 2rem;
+            line-height: 1;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <div class="container mx-auto p-4 sm:p-6 md:p-12">
+
+        <header class="text-center mb-16">
+            <h1 class="text-4xl md:text-5xl font-black text-[#115740] mb-3">Statistics & Probability Dashboard</h1>
+            <p class="text-lg md:text-xl text-gray-600 max-w-3xl mx-auto">Master the core concepts of data analysis. Explore the evaluation criteria and scoring scale for your live problem-solving assessment.</p>
+        </header>
+
+        <main class="space-y-20">
+
+            <section id="key-metrics">
+                <div class="text-center mb-10">
+                    <h2 class="text-3xl font-bold">Assessment Summary</h2>
+                    <p class="text-gray-600 mt-2">The essential data points for your preparation.</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-8 text-center">
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                        <div class="text-5xl font-black text-[#115740]">24</div>
+                        <div class="text-xl font-semibold mt-2">Max Points</div>
+                        <p class="mt-1 text-gray-500">Total possible score.</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                        <div class="text-5xl font-black text-[#115740]">6</div>
+                        <div class="text-xl font-semibold mt-2">Criteria</div>
+                        <p class="mt-1 text-gray-500">Areas of evaluation.</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                        <div class="text-5xl font-black text-[#115740]">15</div>
+                        <div class="text-xl font-semibold mt-2">Minutes</div>
+                        <p class="mt-1 text-gray-500">Maximum time to solve.</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                        <div class="text-5xl font-black text-[#115740]">3</div>
+                        <div class="text-xl font-semibold mt-2">Problems</div>
+                        <p class="mt-1 text-gray-500">Quantity of problems given.</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="core-concepts" class="bg-emerald-50 p-8 rounded-3xl border border-emerald-100">
+                <div class="text-center mb-8">
+                    <h2 class="text-2xl font-bold text-emerald-900">Core Concepts Evaluated</h2>
+                    <p class="text-emerald-700 mt-2">Your problems will be drawn from these six foundational statistical areas:</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div class="bg-white p-4 rounded-xl shadow-sm font-semibold text-gray-700 text-center">1. Random Variables</div>
+                    <div class="bg-white p-4 rounded-xl shadow-sm font-semibold text-gray-700 text-center">2. Discrete Probability Distributions<br><span class="text-xs text-gray-500 font-normal">(Binomial, Poisson, Hypergeometric)</span></div>
+                    <div class="bg-white p-4 rounded-xl shadow-sm font-semibold text-gray-700 text-center">3. Normal Distribution & z-scores</div>
+                    <div class="bg-white p-4 rounded-xl shadow-sm font-semibold text-gray-700 text-center">4. Parameter Estimation<br><span class="text-xs text-gray-500 font-normal">(Mean & Proportion)</span></div>
+                    <div class="bg-white p-4 rounded-xl shadow-sm font-semibold text-gray-700 text-center">5. Hypothesis Testing<br><span class="text-xs text-gray-500 font-normal">(Mean & Proportion)</span></div>
+                    <div class="bg-white p-4 rounded-xl shadow-sm font-semibold text-gray-700 text-center">6. Linear Correlation & Regression</div>
+                </div>
+            </section>
+
+            <section id="criteria-explorer">
+                <div class="text-center mb-10">
+                    <h2 class="text-3xl font-bold">Interactive Criteria Breakdown</h2>
+                    <p class="text-gray-600 mt-2">Click on a criterion to reveal the performance requirements for each score level.</p>
+                </div>
+                
+                <div class="flex flex-wrap justify-center gap-3 md:gap-4 mb-8">
+                    <button class="criterion-btn bg-white rounded-full py-2 px-4 font-semibold text-gray-700 hover:bg-gray-100 shadow-sm" data-criterion="0">1. Conceptual Application</button>
+                    <button class="criterion-btn bg-white rounded-full py-2 px-4 font-semibold text-gray-700 hover:bg-gray-100 shadow-sm" data-criterion="1">2. Statistical Setup</button>
+                    <button class="criterion-btn bg-white rounded-full py-2 px-4 font-semibold text-gray-700 hover:bg-gray-100 shadow-sm" data-criterion="2">3. Calculations & Execution</button>
+                    <button class="criterion-btn bg-white rounded-full py-2 px-4 font-semibold text-gray-700 hover:bg-gray-100 shadow-sm" data-criterion="3">4. Interpretation & Communication</button>
+                    <button class="criterion-btn bg-white rounded-full py-2 px-4 font-semibold text-gray-700 hover:bg-gray-100 shadow-sm" data-criterion="4">5. Time Management</button>
+                    <button class="criterion-btn bg-white rounded-full py-2 px-4 font-semibold text-gray-700 hover:bg-gray-100 shadow-sm" data-criterion="5">6. Problem Quantity</button>
+                </div>
+                <div id="rubric-details" class="bg-white p-6 md:p-8 rounded-2xl shadow-lg min-h-[350px] transition-all duration-300 border border-gray-100">
+                    <!-- Dynamic content will be injected here -->
+                </div>
+            </section>
+
+            <section id="performance-levels">
+                <div class="text-center mb-10">
+                    <h2 class="text-3xl font-bold">Total Score to Proficiency Mapping (Max 24)</h2>
+                    <p class="text-gray-600 mt-2">This chart visualizes the updated score ranges required to achieve each overall proficiency level.</p>
+                </div>
+                <div class="bg-white p-4 md:p-8 rounded-2xl shadow-lg border border-gray-100">
+                    <div class="chart-container">
+                        <canvas id="performanceChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <section id="stats-flow">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl font-bold">The Statistical Analysis Flow</h2>
+                    <p class="text-gray-600 mt-2">Follow this systematic approach to successfully navigate any statistics problem.</p>
+                </div>
+                <div class="flex flex-col md:flex-row items-stretch justify-center gap-0">
+                    <div class="flex flex-col items-center p-4 text-center w-full md:w-1/5">
+                        <div class="w-14 h-14 flex items-center justify-center bg-[#115740] text-white text-xl font-bold rounded-full shadow-md mb-3">1</div>
+                        <h3 class="font-bold text-base">Identify</h3>
+                        <p class="text-xs text-gray-600 mt-1">Determine the data type and core concept (e.g., discrete vs continuous, hypothesis vs estimation).</p>
+                    </div>
+                    <div class="hidden md:flex items-center flow-arrow text-gray-300 font-light">&rarr;</div>
+                    <div class="flex md:hidden justify-center flow-arrow text-gray-300 font-light">&darr;</div>
+                    <div class="flex flex-col items-center p-4 text-center w-full md:w-1/5">
+                        <div class="w-14 h-14 flex items-center justify-center bg-[#115740] text-white text-xl font-bold rounded-full shadow-md mb-3">2</div>
+                        <h3 class="font-bold text-base">Formulate</h3>
+                        <p class="text-xs text-gray-600 mt-1">Define random variables, state null/alt hypotheses, and set significance levels.</p>
+                    </div>
+                    <div class="hidden md:flex items-center flow-arrow text-gray-300 font-light">&rarr;</div>
+                    <div class="flex md:hidden justify-center flow-arrow text-gray-300 font-light">&darr;</div>
+                    <div class="flex flex-col items-center p-4 text-center w-full md:w-1/5">
+                        <div class="w-14 h-14 flex items-center justify-center bg-[#115740] text-white text-xl font-bold rounded-full shadow-md mb-3">3</div>
+                        <h3 class="font-bold text-base">Calculate</h3>
+                        <p class="text-xs text-gray-600 mt-1">Accurately compute z-scores, p-values, regression lines, or confidence intervals.</p>
+                    </div>
+                    <div class="hidden md:flex items-center flow-arrow text-gray-300 font-light">&rarr;</div>
+                    <div class="flex md:hidden justify-center flow-arrow text-gray-300 font-light">&darr;</div>
+                    <div class="flex flex-col items-center p-4 text-center w-full md:w-1/5">
+                        <div class="w-14 h-14 flex items-center justify-center bg-[#115740] text-white text-xl font-bold rounded-full shadow-md mb-3">4</div>
+                        <h3 class="font-bold text-base">Interpret</h3>
+                        <p class="text-xs text-gray-600 mt-1">Translate statistical results (like rejecting $H_0$) back into plain language.</p>
+                    </div>
+                    <div class="hidden md:flex items-center flow-arrow text-gray-300 font-light">&rarr;</div>
+                    <div class="flex md:hidden justify-center flow-arrow text-gray-300 font-light">&darr;</div>
+                    <div class="flex flex-col items-center p-4 text-center w-full md:w-1/5">
+                        <div class="w-14 h-14 flex items-center justify-center bg-[#115740] text-white text-xl font-bold rounded-full shadow-md mb-3">5</div>
+                        <h3 class="font-bold text-base">Conclude</h3>
+                        <p class="text-xs text-gray-600 mt-1">Provide a final, contextualized answer to the original real-world problem.</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="text-center mt-20 pt-8 border-t border-gray-200">
+            <p class="text-gray-500">Designed to guide students toward an exemplary score (22-24 points).</p>
+        </footer>
+    </div>
+
+    <script>
+        const rubricData = [
+            {
+                title: "1. Conceptual Selection & Application (Max 4 points)",
+                levels: [
+                    { score: 0, name: "Beginning", desc: "Demonstrates little understanding of the 6 core concepts. Fails to identify whether to use a probability distribution, hypothesis test, or regression model." },
+                    { score: 1, name: "Developing", desc: "Struggles to select the correct concept (e.g., confuses Binomial with Poisson, or uses a test for a mean instead of a proportion)." },
+                    { score: 2, name: "Approaching Proficiency", desc: "Generally identifies the correct concept (e.g., knows it's a Normal Distribution problem) but struggles with nuances like finding the correct tail or applying continuity corrections." },
+                    { score: 3, name: "Proficient", desc: "Correctly identifies and applies the appropriate statistical concept (Distribution, Estimation, Testing, or Regression) to the specific problem context." },
+                    { score: 4, name: "Exemplary", desc: "Flawlessly identifies and applies the concept, demonstrating deep insight into *why* a specific model or test is the most appropriate choice." }
+                ]
+            },
+            {
+                title: "2. Statistical Setup & Formulation (Max 4 points)",
+                levels: [
+                    { score: 0, name: "Beginning", desc: "Unable to establish the initial setup. Fails to define random variables or state any hypotheses." },
+                    { score: 1, name: "Developing", desc: "Attempts a setup but it is flawed (e.g., defines variables incorrectly, states null/alternative hypotheses backwards, ignores required assumptions)." },
+                    { score: 2, name: "Approaching Proficiency", desc: "Setup is partially correct. Hypotheses or parameters are stated, but formatting may be sloppy or minor assumptions (like sample size conditions) are overlooked." },
+                    { score: 3, name: "Proficient", desc: "Clearly defines random variables, states correct parameters, and accurately sets up Null (H0) and Alternative (Ha) hypotheses where appropriate." },
+                    { score: 4, name: "Exemplary", desc: "Provides a rigorous, highly organized setup. Clearly defines all variables, explicitly states hypotheses with correct notation, and verifies necessary assumptions/conditions." }
+                ]
+            },
+            {
+                title: "3. Calculations & Execution (Max 4 points)",
+                levels: [
+                    { score: 0, name: "Beginning", desc: "Calculations are largely incorrect or absent. Unable to compute basic probabilities, z-scores, or test statistics." },
+                    { score: 1, name: "Developing", desc: "Significant calculation errors present. May use the wrong formula for standard error, fail to find correct z/t critical values, or compute regression slopes incorrectly." },
+                    { score: 2, name: "Approaching Proficiency", desc: "Calculations are mostly on the right track, but arithmetic errors or rounding issues lead to slightly incorrect test statistics or p-values." },
+                    { score: 3, name: "Proficient", desc: "Accurately computes required values (probabilities, z-scores, confidence intervals, p-values, or correlation coefficients) with minimal errors." },
+                    { score: 4, name: "Exemplary", desc: "All statistical calculations are precise, accurate, and properly rounded. Work is methodical and mathematically sound from start to finish." }
+                ]
+            },
+            {
+                title: "4. Interpretation & Communication (Max 4 points)",
+                levels: [
+                    { score: 0, name: "Beginning", desc: "Provides a numerical answer but no interpretation. Cannot explain what a p-value, confidence interval, or correlation means." },
+                    { score: 1, name: "Developing", desc: "Interpretation is flawed or uses incorrect terminology (e.g., 'accepts the null hypothesis' or misinterprets the slope of the regression line)." },
+                    { score: 2, name: "Approaching Proficiency", desc: "Interprets results decently, but explanations lack depth or fail to fully connect the statistical conclusion back to the original real-world scenario." },
+                    { score: 3, name: "Proficient", desc: "Clearly communicates the findings. Correctly interprets p-values against alpha, explains confidence intervals accurately, and provides a contextual conclusion." },
+                    { score: 4, name: "Exemplary", desc: "Articulates findings with exceptional statistical precision. Masterfully translates complex data (like regression strength or hypothesis results) into clear, real-world actionable insights." }
+                ]
+            },
+            {
+                title: "5. Time Management & Efficiency (Max 4 points)",
+                levels: [
+                    { score: 0, name: "Beginning", desc: "Unable to make significant progress within the 15-minute limit due to poor time management or excessive hesitation." },
+                    { score: 1, name: "Developing", desc: "Struggles with time management, completing only a small portion of the data analysis or rushing through without adequate thought." },
+                    { score: 2, name: "Approaching Proficiency", desc: "Manages time reasonably well, completing most of the analysis within the limit, though pacing may be uneven." },
+                    { score: 3, name: "Proficient", desc: "Effectively manages the 15-minute time limit, completing the statistical problems with a good pace and sufficient time for review." },
+                    { score: 4, name: "Exemplary", desc: "Exceptionally efficient, completing the analysis thoroughly and accurately well within the 15-minute limit, demonstrating excellent pacing." }
+                ]
+            },
+            {
+                title: "6. Problem Quantity (Total 3 problems) (Max 4 points)",
+                levels: [
+                    { score: 0, name: "Beginning", desc: "Attempted 0 problems or the work was completely irrelevant to the prompt." },
+                    { score: 1, name: "Developing", desc: "Attempted 1 problem, or provided minimal effort toward a second." },
+                    { score: 2, name: "Not Applicable", desc: "Score of 2 is skipped for this criterion as per the grading guide." },
+                    { score: 3, name: "Proficient", desc: "Attempted 2 problems, showing substantial work on both." },
+                    { score: 4, name: "Exemplary", desc: "Attempted all 3 problems, showing substantial work and final statistical results for each." }
+                ]
+            }
+        ];
+
+        const rubricDetailsContainer = document.getElementById('rubric-details');
+        const criterionButtons = document.querySelectorAll('.criterion-btn');
+
+        function displayCriterion(index) {
+            const criterion = rubricData[index];
+            let content = `<h3 class="text-2xl font-bold mb-6 text-center text-emerald-900">${criterion.title}</h3>`;
+            content += '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">';
+            
+            let maxLevel = index < 5 ? 4 : 4; 
+            
+            for(let i = 0; i <= maxLevel; i++) {
+                const level = criterion.levels.find(l => l.score === i) || null;
+                
+                if (level) {
+                    if (level.name === "Not Applicable") continue; 
+                    const isNewCriterion = index === 5;
+                    
+                    let bgColor, textColor;
+                    if (i === 4 || i === 3) { bgColor = '#F0FDF4'; textColor = '#115740'; } // Green tints for high scores
+                    else if (i === 2) { bgColor = '#FEF9C3'; textColor = '#78350F'; }
+                    else if (i === 1) { bgColor = '#FEE2E2'; textColor = '#991B1B'; }
+                    else { bgColor = '#F8FAFC'; textColor = '#475569'; } 
+
+                    let displayScore = isNewCriterion && i === 2 ? "" : i;
+                    
+                    content += `
+                        <div class="border-t-4 p-4 rounded-xl shadow-sm ${isNewCriterion && i === 2 ? 'hidden' : ''}" style="border-color: ${i === 4 ? '#115740' : i === 3 ? '#187A5D' : i === 1 ? '#F97316' : i === 0 ? '#EF4444' : '#FBBF24'}; background-color: ${bgColor}; color: ${textColor};">
+                            <div class="font-bold text-xl">${displayScore} Pts - ${level.name}</div>
+                            <p class="text-sm mt-2 leading-relaxed">${level.desc}</p>
+                        </div>
+                    `;
+                }
+            }
+            content += '</div>';
+            rubricDetailsContainer.innerHTML = content;
+
+            criterionButtons.forEach(btn => {
+                btn.classList.remove('active-criterion');
+                if (parseInt(btn.dataset.criterion, 10) === index) { 
+                    btn.classList.add('active-criterion');
+                }
+            });
+        }
+
+        function wrapLabels(label, maxLength) {
+            if (label.length <= maxLength) {
+                return label;
+            }
+            const words = label.split(' ');
+            let lines = [];
+            let currentLine = '';
+            for (const word of words) {
+                if ((currentLine + word).length > maxLength) {
+                    lines.push(currentLine.trim());
+                    currentLine = '';
+                }
+                currentLine += word + ' ';
+            }
+            lines.push(currentLine.trim());
+            return lines;
+        }
+        
+        const tooltipTitleCallback = (tooltipItems) => {
+            const item = tooltipItems[0];
+            let label = item.chart.data.labels[item.dataIndex];
+            if (Array.isArray(label)) {
+                return label.join(' ');
+            }
+            return label;
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            displayCriterion(0);
+
+            criterionButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    displayCriterion(parseInt(button.dataset.criterion, 10)); 
+                });
+            });
+
+            const ctx = document.getElementById('performanceChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: [wrapLabels('Total Score Proficiency Range (Max 24 Points)', 16)],
+                    datasets: [
+                        { label: 'Beginning (0-5 pts)', data: [6], backgroundColor: '#EF4444', borderWidth: 2, borderColor: '#ffffff' }, 
+                        { label: 'Developing (6-10 pts)', data: [5], backgroundColor: '#F97316', borderWidth: 2, borderColor: '#ffffff' },
+                        { label: 'Approaching (11-17 pts)', data: [7], backgroundColor: '#FBBF24', borderWidth: 2, borderColor: '#ffffff' }, 
+                        { label: 'Proficient (18-21 pts)', data: [4], backgroundColor: '#187A5D', borderWidth: 2, borderColor: '#ffffff' }, 
+                        { label: 'Exemplary (22-24 pts)', data: [3], backgroundColor: '#115740', borderWidth: 2, borderColor: '#ffffff' } 
+                    ]
+                },
+                options: {
+                    indexAxis: 'y',
+                    maintainAspectRatio: false,
+                    responsive: true,
+                    scales: {
+                        x: { 
+                            stacked: true, 
+                            max: 25, 
+                            grid: { display: false }, 
+                            ticks: { font: { size: 14 } } 
+                        },
+                        y: { 
+                            stacked: true, 
+                            grid: { display: false }, 
+                            ticks: { display: false } 
+                        }
+                    },
+                    plugins: {
+                        legend: { position: 'bottom', labels: { font: { size: 12 } } },
+                        tooltip: {
+                            callbacks: {
+                                title: tooltipTitleCallback 
+                            }
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
